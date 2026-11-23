@@ -1,5 +1,4 @@
 import { useNavigate } from 'react-router-dom';
-import { useStore } from '../../data/store';
 import { JobNotFound, useJobFromParams } from '../../data/useJob';
 import { PageHeader } from '../../components/Layout';
 import { useToast } from '../../components/ui';
@@ -8,7 +7,6 @@ import { customerLink } from '../../lib/jobs';
 
 export function CustomerLinkPage() {
   const job = useJobFromParams();
-  const { simulateCustomerPhotos } = useStore();
   const navigate = useNavigate();
   const toast = useToast();
   if (!job) return <JobNotFound />;
@@ -64,28 +62,10 @@ export function CustomerLinkPage() {
         </section>
 
         {waiting ? (
-          <>
-            <div className="banner banner--brand">
-              <strong>Waiting for photos</strong>
-              <span>Once {firstName(job.customer.name)} uploads photos through this link, an AI estimate will be ready for you to review.</span>
-            </div>
-            <div className="banner banner--demo">
-              <span className="text-sm">
-                <strong>Demo only:</strong> the customer site isn't built yet, so this link is a placeholder. Simulate {firstName(job.customer.name)} uploading photos:
-              </span>
-              <button
-                type="button"
-                className="btn btn--outline btn--sm"
-                onClick={() => {
-                  simulateCustomerPhotos(job.id);
-                  toast('Photos received · AI estimate ready');
-                  navigate(`/jobs/${job.id}/review`);
-                }}
-              >
-                Simulate customer photos
-              </button>
-            </div>
-          </>
+          <div className="banner banner--brand">
+            <strong>Waiting for photos</strong>
+            <span>Once {firstName(job.customer.name)} opens this link and uploads photos, an AI estimate will be ready for you to review.</span>
+          </div>
         ) : (
           <button type="button" className="btn btn--primary" onClick={() => navigate(`/jobs/${job.id}/review`)}>
             Review Quote

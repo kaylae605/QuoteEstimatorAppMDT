@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { AccountIcon, HistoryIcon, JobsIcon } from './Icons';
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children }: { children?: ReactNode }) {
   return (
     <div className="app">
-      <main>{children}</main>
+      <main>{children ?? <Outlet />}</main>
       <BottomNav />
     </div>
   );

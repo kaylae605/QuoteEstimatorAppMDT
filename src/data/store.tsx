@@ -52,6 +52,8 @@ interface Actions {
   createJob(input: NewJobInput): Job;
   /** Demo helper: what the customer-side app will do once photos are uploaded. */
   simulateCustomerPhotos(jobId: number): void;
+  /** Customer submitted photos through their private link. */
+  submitCustomerPhotos(jobId: number, photos: string[], note?: string): void;
   sendInitialQuote(jobId: number, items: LineItem[], note?: string): void;
   sendAdjustment(jobId: number, items: LineItem[], reason: AdjustmentReason | undefined, note?: string, photos?: string[]): void;
   /** Demo helper: what happens when the customer approves on their side. */
@@ -80,11 +82,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const next = JSON.stringify(state);
+      if (localStorage.getItem(STORAGE_KEY) !== next) localStorage.setItem(STORAGE_KEY, next);
     } catch (e) {
       console.warn('Could not save state (storage full?)', e);
     }
   }, [state]);
+
+  // Another tab (the customer link) writes the same storage key. Pick that up
+  // without making the contractor reload.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY || !event.newValue) return;
+      try {
+        setState(JSON.parse(event.newValue) as AppState);
+      } catch {
+        /* ignore corrupt storage */
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -143,6 +161,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               ...j,
               status: 'needs_quote',
               customerPhotos: photos,
+              aiEstimate: ai,
+              quotes: [{ id: uid(), version: 1, kind: 'ai_draft', total: ai.total, lineItems: ai.lineItems, createdAt: ai.createdAt }],
+            },
+            [
+              { type: 'photos_received', at: now(), detail: `${photos.length} photos` },
+              { type: 'ai_estimate', at: now(), amount: ai.total, version: 1, detail: `Based on ${photos.length} photos` },
+            ],
+          ];
+        });
+      },
+
+      submitCustomerPhotos(jobId, photos, note) {
+        if (photos.length === 0) return;
+        updateJob(jobId, (j) => {
+          if (j.status !== 'awaiting_photos') return j;
+          const ai = generateAiEstimate(j, photos.length);
+          const trimmed = note?.trim();
+          return [
+            {
+              ...j,
+              status: 'needs_quote',
+              customerPhotos: photos,
+              customerNote: trimmed || undefined,
               aiEstimate: ai,
               quotes: [{ id: uid(), version: 1, kind: 'ai_draft', total: ai.total, lineItems: ai.lineItems, createdAt: ai.createdAt }],
             },

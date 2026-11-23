@@ -66,8 +66,14 @@ export const generateJobCode = (existing: string[]) => {
   return code;
 };
 
-/** Placeholder base URL for the customer-facing upload site (not built yet). */
-export const CUSTOMER_PORTAL_URL = 'https://quotes.example.com/upload';
+/** Path the customer opens. Includes the GitHub Pages folder when the app is published there. */
+export const customerPath = (job: { code: string }) => {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return `${base}/c/${job.code}`;
+};
 
-/** Unique link the customer opens to upload photos and view their quote. */
-export const customerLink = (job: { code: string }) => `${CUSTOMER_PORTAL_URL}/${job.code}`;
+/** Absolute link the contractor copies or texts. It uses whatever address the app is open on. */
+export const customerLink = (job: { code: string }) => {
+  if (typeof window === 'undefined') return customerPath(job);
+  return `${window.location.origin}${customerPath(job)}`;
+};

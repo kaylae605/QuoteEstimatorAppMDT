@@ -14,6 +14,8 @@ import { RecentActivityPage } from './pages/history/RecentActivityPage';
 import { EarningsPage } from './pages/history/EarningsPage';
 import { AccountPage } from './pages/account/AccountPage';
 import { PlanPage } from './pages/account/PlanPage';
+import { CustomerJobPage } from './pages/customer/CustomerJobPage';
+import { TrackCodePage } from './pages/customer/TrackCodePage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -25,32 +27,38 @@ function ScrollToTop() {
 
 export default function App() {
   return (
-    <AppShell>
+    <>
       <ScrollToTop />
       <Routes>
-        <Route path="/" element={<Navigate to="/jobs" replace />} />
+        {/* Customer link. Not part of the contractor tabs — opened only from the shared URL. */}
+        <Route path="/c" element={<TrackCodePage />} />
+        <Route path="/c/:code" element={<CustomerJobPage />} />
 
-        {/* Jobs tab */}
-        <Route path="/jobs" element={<JobsPage />} />
-        <Route path="/jobs/new" element={<CreateJobPage />} />
-        <Route path="/jobs/:jobId/link" element={<CustomerLinkPage />} />
-        <Route path="/jobs/:jobId/review" element={<ReviewQuotePage />} />
-        <Route path="/jobs/:jobId/progress" element={<ProgressPage />} />
-        <Route path="/jobs/:jobId/quotes" element={<QuoteHistoryPage />} />
+        <Route element={<AppShell />}>
+          <Route path="/" element={<Navigate to="/jobs" replace />} />
 
-        {/* History tab */}
-        <Route path="/history" element={<HistoryPage />} />
-        <Route path="/history/completed" element={<CompletedJobsPage />} />
-        <Route path="/history/completed/:jobId" element={<CompletedJobDetailsPage />} />
-        <Route path="/history/activity" element={<RecentActivityPage />} />
-        <Route path="/history/earnings" element={<EarningsPage />} />
+          {/* Jobs tab */}
+          <Route path="/jobs" element={<JobsPage />} />
+          <Route path="/jobs/new" element={<CreateJobPage />} />
+          <Route path="/jobs/:jobId/link" element={<CustomerLinkPage />} />
+          <Route path="/jobs/:jobId/review" element={<ReviewQuotePage />} />
+          <Route path="/jobs/:jobId/progress" element={<ProgressPage />} />
+          <Route path="/jobs/:jobId/quotes" element={<QuoteHistoryPage />} />
 
-        {/* Account tab */}
-        <Route path="/account" element={<AccountPage />} />
-        <Route path="/account/plan" element={<PlanPage />} />
+          {/* History tab */}
+          <Route path="/history" element={<HistoryPage />} />
+          <Route path="/history/completed" element={<CompletedJobsPage />} />
+          <Route path="/history/completed/:jobId" element={<CompletedJobDetailsPage />} />
+          <Route path="/history/activity" element={<RecentActivityPage />} />
+          <Route path="/history/earnings" element={<EarningsPage />} />
 
-        <Route path="*" element={<Navigate to="/jobs" replace />} />
+          {/* Account tab */}
+          <Route path="/account" element={<AccountPage />} />
+          <Route path="/account/plan" element={<PlanPage />} />
+
+          <Route path="*" element={<Navigate to="/jobs" replace />} />
+        </Route>
       </Routes>
-    </AppShell>
+    </>
   );
 }

@@ -84,6 +84,8 @@ export interface Job {
   status: JobStatus;
   createdAt: string;
   customerPhotos: string[];
+  /** Optional note the customer wrote when they sent photos. */
+  customerNote?: string;
   aiEstimate?: AiEstimate;
   quotes: QuoteVersion[];
   checklist: ChecklistItem[];

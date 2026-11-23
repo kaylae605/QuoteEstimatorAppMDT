@@ -60,6 +60,7 @@ function InitialQuoteReview({ job }: { job: Job }) {
           </div>
           <PhotoStrip photos={job.customerPhotos} />
           <p className="text-xs muted">Photos received from customer · Tap to enlarge</p>
+          {job.customerNote && <p className="text-sm secondary">{job.customerNote}</p>}
         </section>
 
         {ai && (
