@@ -523,6 +523,13 @@ p {
   border-radius: var(--radius-btn);
   padding: 14px 16px;
 }
+.price-box--button {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
 
 /* Line items */
 .line {
