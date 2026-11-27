@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useStore } from '../../data/store';
 import { JobNotFound, useJobFromParams } from '../../data/useJob';
@@ -143,6 +143,20 @@ function QuoteAdjustment({ job }: { job: Job }) {
   const [reason, setReason] = useState<AdjustmentReason | undefined>();
   const [note, setNote] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
+  const lineItemsRef = useRef<HTMLElement>(null);
+  const [focusEditor, setFocusEditor] = useState(false);
+
+  // Tapping the proposed total opens the line-item editor and jumps to the first amount.
+  useEffect(() => {
+    if (!focusEditor || !editing) return;
+    setFocusEditor(false);
+    lineItemsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    lineItemsRef.current?.querySelector<HTMLInputElement>('input[type="number"]')?.focus({ preventScroll: true });
+  }, [focusEditor, editing]);
+  const openEditor = () => {
+    setEditing(true);
+    setFocusEditor(true);
+  };
 
   const cleaned = cleanItems(items);
   const total = sumItems(cleaned);
@@ -206,10 +220,10 @@ function QuoteAdjustment({ job }: { job: Job }) {
 
         <section className="card">
           <span className="text-md medium muted">Proposed new total</span>
-          <div className="price-box" aria-live="polite">
-            <span className="amount-lg">{moneyWhole(total)}</span>
-            <span className="text-md semibold brand">{diff === 0 ? 'No change yet' : `${moneyDiff(diff)} vs. current`}</span>
-          </div>
+          <button type="button" className="price-box price-box--button" onClick={openEditor} aria-label={`Proposed total ${moneyWhole(total)}. Edit line items`}>
+            <span className="amount-lg" aria-live="polite">{moneyWhole(total)}</span>
+            <span className="text-md semibold brand">{diff === 0 ? 'Tap to edit line items' : `${moneyDiff(diff)} vs. current`}</span>
+          </button>
           <span className="text-md medium muted">Reason for adjustment</span>
           <div className="chips" role="radiogroup" aria-label="Reason for adjustment">
             {REASONS.map((r) => (
@@ -266,7 +280,7 @@ function QuoteAdjustment({ job }: { job: Job }) {
           </div>
         </section>
 
-        <section className="card">
+        <section className="card" ref={lineItemsRef}>
           <div className="row">
             <h2 className="card-title">Line items</h2>
             <button type="button" className="link-btn" onClick={() => setEditing((e) => !e)}>
